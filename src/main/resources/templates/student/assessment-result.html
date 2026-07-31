@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: appLayout(~{::content}, 'assessment')}">
+<body>
+<div th:fragment="content">
+
+    <!-- Result Banner Header -->
+    <div class="glass-card p-4 mb-4" style="background: linear-gradient(135deg, #1e293b 0%, #334155 100%); color: white;">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <span class="badge bg-primary px-3 py-1 mb-2">Evaluation Completed</span>
+                <h2 class="fw-bold mb-1" th:text="${assessment.studentName} + ' - Placement Assessment Report'">Student Score Report</h2>
+                <p class="opacity-75 mb-0" th:text="'Department: ' + ${assessment.department} + ' | Generated on: ' + ${#temporals.format(assessment.createdDate, 'dd MMMM yyyy, HH:mm')}">Date</p>
+            </div>
+            <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+                <button onclick="window.print()" class="btn btn-outline-light me-2 fw-semibold">
+                    <i class="fa-solid fa-print me-1"></i>Print Report
+                </button>
+                <a th:href="@{/assessment/new}" class="btn btn-primary-custom fw-semibold">
+                    <i class="fa-solid fa-rotate-right me-1"></i>Retake Test
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Result Grid -->
+    <div class="row g-4 mb-4">
+        <!-- Score Card -->
+        <div class="col-lg-4">
+            <div class="custom-card p-4 text-center h-100 d-flex flex-column justify-content-center">
+                <h5 class="fw-bold text-secondary mb-3">Overall Placement Readiness</h5>
+                
+                <div class="score-circle-container my-3">
+                    <svg class="score-circle" width="160" height="160" viewBox="0 0 160 160">
+                        <circle class="score-circle-bg" cx="80" cy="80" r="68"></circle>
+                        <circle class="score-circle-fill" cx="80" cy="80" r="68"
+                                th:style="|stroke: ${assessment.placementScore >= 85 ? '#10b981' : (assessment.placementScore >= 70 ? '#0284c7' : (assessment.placementScore >= 55 ? '#f59e0b' : '#ef4444'))}; stroke-dasharray: 427; stroke-dashoffset: ${427 - (427 * assessment.placementScore / 100)};|"></circle>
+                    </svg>
+                    <div class="score-text">
+                        <span class="score-number" th:text="${#numbers.formatDecimal(assessment.placementScore, 1, 1)} + '%'">78.5%</span>
+                    </div>
+                </div>
+
+                <div class="mt-2">
+                    <span class="badge-status"
+                          th:classappend="${result.badgeClass}"
+                          th:text="${assessment.status}">Good</span>
+                </div>
+
+                <p class="small text-muted mt-3 mb-0">
+                    Calculated using Java Algorithmic Evaluation Engine across 9 corporate employability parameters.
+                </p>
+            </div>
+        </div>
+
+        <!-- Detailed Parameter Breakdown -->
+        <div class="col-lg-8">
+            <div class="custom-card p-4 h-100">
+                <h5 class="fw-bold text-secondary mb-3"><i class="fa-solid fa-list-check me-2"></i>Parameter Breakdown</h5>
+                
+                <div class="table-responsive">
+                    <table class="table table-borderless align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Category</th>
+                                <th>Your Value</th>
+                                <th style="width: 40%;">Weighted Score</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="item : ${result.skillBreakdown}">
+                                <td class="fw-semibold text-dark" th:text="${item.category}">Category</td>
+                                <td class="text-muted" th:text="${item.achievedScore} + ' / ' + ${item.maxScore} + ' pts'">Val</td>
+                                <td>
+                                    <div class="progress" style="height: 10px;">
+                                        <div class="progress-bar rounded-pill" role="progressbar"
+                                             th:style="|width: ${item.percentage}%; background-color: ${item.percentage >= 80 ? '#10b981' : (item.percentage >= 60 ? '#0284c7' : '#ef4444')};|"
+                                             th:aria-valuenow="${item.percentage}" aria-valuemin="0" aria-valuemax="100"></div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge rounded-pill"
+                                          th:classappend="${item.status == 'Strong' ? 'bg-success-subtle text-success' : (${item.status == 'Satisfactory' ? 'bg-info-subtle text-info' : 'bg-danger-subtle text-danger'})}"
+                                          th:text="${item.status}">Strong</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recommendations & Action Plan -->
+    <div class="custom-card p-4 mb-4">
+        <h5 class="fw-bold text-secondary mb-3">
+            <i class="fa-solid fa-compass-drafting text-primary me-2"></i>Personalized Action Plan & Tips
+        </h5>
+        
+        <div class="row g-3">
+            <div th:each="tip, iterStat : ${result.suggestions}" class="col-md-6">
+                <div class="p-3 rounded-3 border h-100 bg-light d-flex align-items-start gap-3">
+                    <span class="badge rounded-circle bg-primary text-white p-2 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;" th:text="${iterStat.count}">1</span>
+                    <div>
+                        <div class="fw-bold text-dark mb-1" th:text="${#strings.contains(tip, ':') ? #strings.substringBefore(tip, ':') : 'Suggestion'}">Title</div>
+                        <p class="small text-muted mb-0" th:text="${#strings.contains(tip, ':') ? #strings.substringAfter(tip, ':') : tip}">Body</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

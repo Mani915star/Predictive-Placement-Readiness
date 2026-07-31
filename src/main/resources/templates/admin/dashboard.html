@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: appLayout(~{::content}, 'admin')}">
+<body>
+<div th:fragment="content">
+
+    <!-- Admin Header & Export Trigger -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 gap-3">
+        <div>
+            <h3 class="fw-bold mb-1"><i class="fa-solid fa-shield-halved text-primary me-2"></i>Placement Command Center</h3>
+            <p class="text-muted mb-0">Overview of student placement readiness, score distribution, search, and CSV reporting.</p>
+        </div>
+        <div>
+            <a th:href="@{/admin/export/csv}" class="btn btn-success fw-bold px-3 py-2 shadow-sm">
+                <i class="fa-solid fa-file-csv me-2"></i>Export Placement Report (CSV)
+            </a>
+        </div>
+    </div>
+
+    <!-- Admin Metric Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="custom-card p-3 d-flex align-items-center gap-3">
+                <div class="rounded-3 bg-primary-subtle text-primary p-3 fs-3">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+                <div>
+                    <div class="text-muted small fw-semibold text-uppercase">Total Assessments</div>
+                    <div class="fs-3 fw-bold text-dark" th:text="${stats.totalAssessments}">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="custom-card p-3 d-flex align-items-center gap-3">
+                <div class="rounded-3 bg-info-subtle text-info p-3 fs-3">
+                    <i class="fa-solid fa-chart-pie"></i>
+                </div>
+                <div>
+                    <div class="text-muted small fw-semibold text-uppercase">Average Readiness</div>
+                    <div class="fs-3 fw-bold text-dark" th:text="${stats.averagePlacementScore} + '%'">0.0%</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="custom-card p-3 d-flex align-items-center gap-3">
+                <div class="rounded-3 bg-success-subtle text-success p-3 fs-3">
+                    <i class="fa-solid fa-award"></i>
+                </div>
+                <div>
+                    <div class="text-muted small fw-semibold text-uppercase">High Employability</div>
+                    <div class="fs-3 fw-bold text-dark" th:text="${stats.excellentCount + stats.goodCount}">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="custom-card p-3 d-flex align-items-center gap-3">
+                <div class="rounded-3 bg-danger-subtle text-danger p-3 fs-3">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <div>
+                    <div class="text-muted small fw-semibold text-uppercase">Needs Support</div>
+                    <div class="fs-3 fw-bold text-dark" th:text="${stats.needsImprovementCount}">0</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Placement Readiness Distribution Chart -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-5">
+            <div class="custom-card p-4 h-100">
+                <h5 class="fw-bold text-secondary mb-3">Placement Readiness Category Split</h5>
+                <div style="height: 240px; position: relative;">
+                    <canvas id="adminDistChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="custom-card p-4 h-100">
+                <h5 class="fw-bold text-secondary mb-3">Quick Search & Filter</h5>
+                <form th:action="@{/admin/dashboard}" method="get" class="row g-2 mb-3">
+                    <div class="col-md-9">
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+                            <input type="text" name="query" th:value="${query}" class="form-control form-control-custom" placeholder="Search by student name, department, or status (e.g. Excellent)...">
+                        </div>
+                    </div>
+                    <div class="col-md-3 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary-custom w-100">Search</button>
+                        <a th:href="@{/admin/dashboard}" class="btn btn-outline-secondary">Reset</a>
+                    </div>
+                </form>
+
+                <div class="card bg-light border-0 p-3">
+                    <h6 class="fw-bold mb-2 small text-uppercase text-secondary">Department Analytics Breakdown</h6>
+                    <ul class="list-inline mb-0 small">
+                        <li class="list-inline-item me-3"><i class="fa-solid fa-circle text-primary me-1"></i>Computer Science</li>
+                        <li class="list-inline-item me-3"><i class="fa-solid fa-circle text-info me-1"></i>Information Tech</li>
+                        <li class="list-inline-item me-3"><i class="fa-solid fa-circle text-warning me-1"></i>Electronics & Comm</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student Assessments Table -->
+    <div class="custom-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold text-secondary mb-0"><i class="fa-solid fa-table me-2"></i>Student Assessments Log</h5>
+            <span class="badge bg-secondary" th:text="${assessments.size()} + ' Records'">0 Records</span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Student Name</th>
+                        <th>Department</th>
+                        <th>CGPA</th>
+                        <th>Coding Score</th>
+                        <th>Projects</th>
+                        <th>Score (%)</th>
+                        <th>Status</th>
+                        <th>Evaluated Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="a : ${assessments}">
+                        <td th:text="'#' + ${a.id}">#1</td>
+                        <td>
+                            <div class="fw-bold text-dark" th:text="${a.studentName}">John Doe</div>
+                            <small class="text-muted" th:text="${a.user != null ? a.user.email : 'N/A'}">email</small>
+                        </td>
+                        <td th:text="${a.department}">Computer Science</td>
+                        <td th:text="${a.cgpa}">8.5</td>
+                        <td th:text="${a.codingScore} + ' / 100'">85</td>
+                        <td th:text="${a.projects}">3</td>
+                        <td class="fw-bold text-primary" th:text="${a.placementScore} + '%'">81.5%</td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${a.status == 'Excellent' ? 'bg-success' : (a.status == 'Good' ? 'bg-info' : (a.status == 'Average' ? 'bg-warning text-dark' : 'bg-danger'))}"
+                                  th:text="${a.status}">Good</span>
+                        </td>
+                        <td th:text="${#temporals.format(a.createdDate, 'yyyy-MM-dd HH:mm')}">2026-07-30</td>
+                        <td>
+                            <div class="d-flex gap-2">
+                                <a th:href="@{/assessment/result/} + ${a.id}" class="btn btn-sm btn-light text-primary" title="View Full Report">
+                                    <i class="fa-solid fa-eye"></i>
+                                </a>
+                                <form th:action="@{/admin/assessment/delete/} + ${a.id}" method="post" onsubmit="return confirm('Are you sure you want to delete this assessment record?');">
+                                    <button type="submit" class="btn btn-sm btn-light text-danger" title="Delete Record">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:if="${assessments.empty}">
+                        <td colspan="10" class="text-center py-4 text-muted">No student assessment records found matching your search.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Inline Script for Admin Distribution Chart -->
+    <script th:inline="javascript">
+        document.addEventListener('DOMContentLoaded', function() {
+            /*[# th:with="s=${stats}"]*/
+            const counts = [
+                /*[[${stats.excellentCount}]]*/ 0,
+                /*[[${stats.goodCount}]]*/ 0,
+                /*[[${stats.averageCount}]]*/ 0,
+                /*[[${stats.needsImprovementCount}]]*/ 0
+            ];
+            renderAdminDistributionChart('adminDistChart', counts);
+            /*[/]*/
+        });
+    </script>
+
+</div>
+</body>
+</html>

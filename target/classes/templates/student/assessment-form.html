@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: appLayout(~{::content}, 'assessment')}">
+<body>
+<div th:fragment="content">
+
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <div>
+                    <h3 class="fw-bold mb-1"><i class="fa-solid fa-file-signature text-primary me-2"></i>Placement Readiness Assessment</h3>
+                    <p class="text-muted mb-0">Fill in your latest academic and skill metrics to evaluate your algorithmic placement readiness score.</p>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <!-- Assessment Form Inputs -->
+                <div class="col-lg-8">
+                    <div class="custom-card p-4">
+                        <form id="assessmentForm" th:action="${editingId != null} ? @{/assessment/update/{id}(id=${editingId})} : @{/assessment/submit}" th:object="${assessmentForm}" method="post">
+                            <!-- Student Metadata Section -->
+                            <h5 class="fw-bold text-primary mb-3 border-bottom pb-2">
+                                <i class="fa-solid fa-user-graduate me-2"></i>1. Student Metadata
+                            </h5>
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-6 mb-3 mb-md-0">
+                                    <label class="form-label fw-semibold">Student Full Name</label>
+                                    <input type="text" th:field="*{studentName}" class="form-control form-control-custom" readonly>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Department</label>
+                                    <input type="text" th:field="*{department}" class="form-control form-control-custom" readonly>
+                                </div>
+                            </div>
+
+                            <!-- Academic & Experience Metrics -->
+                            <h5 class="fw-bold text-primary mb-3 border-bottom pb-2 mt-4">
+                                <i class="fa-solid fa-book-open me-2"></i>2. Academic & Portfolio Metrics
+                            </h5>
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-4 mb-3 mb-md-0">
+                                    <label class="form-label fw-semibold">CGPA (0.0 – 10.0)</label>
+                                    <input type="number" step="0.01" min="0" max="10" th:field="*{cgpa}" id="cgpa" class="form-control form-control-custom" placeholder="e.g. 8.5" required>
+                                    <div th:if="${#fields.hasErrors('cgpa')}" th:errors="*{cgpa}" class="text-danger small mt-1"></div>
+                                </div>
+                                <div class="col-md-4 mb-3 mb-md-0">
+                                    <label class="form-label fw-semibold">Number of Projects</label>
+                                    <input type="number" min="0" max="50" th:field="*{projects}" id="projects" class="form-control form-control-custom" placeholder="e.g. 3" required>
+                                    <div th:if="${#fields.hasErrors('projects')}" th:errors="*{projects}" class="text-danger small mt-1"></div>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label fw-semibold">Certifications Count</label>
+                                    <input type="number" min="0" max="50" th:field="*{certifications}" id="certifications" class="form-control form-control-custom" placeholder="e.g. 2" required>
+                                    <div th:if="${#fields.hasErrors('certifications')}" th:errors="*{certifications}" class="text-danger small mt-1"></div>
+                                </div>
+                            </div>
+
+                            <!-- Technical & Soft Skill Scores -->
+                            <h5 class="fw-bold text-primary mb-3 border-bottom pb-2 mt-4">
+                                <i class="fa-solid fa-sliders me-2"></i>3. Technical & Skill Scores (0 – 100)
+                            </h5>
+
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between">
+                                    <label class="form-label fw-semibold">Coding Skill Score</label>
+                                    <span id="codingVal" class="fw-bold text-primary">75</span>
+                                </div>
+                                <input type="range" min="0" max="100" th:field="*{codingScore}" id="codingScore" class="form-range" oninput="document.getElementById('codingVal').innerText = this.value">
+                            </div>
+
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between">
+                                    <label class="form-label fw-semibold">Aptitude Score</label>
+                                    <span id="aptitudeVal" class="fw-bold text-primary">70</span>
+                                </div>
+                                <input type="range" min="0" max="100" th:field="*{aptitudeScore}" id="aptitudeScore" class="form-range" oninput="document.getElementById('aptitudeVal').innerText = this.value">
+                            </div>
+
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between">
+                                    <label class="form-label fw-semibold">Communication Skill Score</label>
+                                    <span id="commVal" class="fw-bold text-primary">80</span>
+                                </div>
+                                <input type="range" min="0" max="100" th:field="*{communicationScore}" id="communicationScore" class="form-range" oninput="document.getElementById('commVal').innerText = this.value">
+                            </div>
+
+                            <div class="mb-4">
+                                <div class="d-flex justify-content-between">
+                                    <label class="form-label fw-semibold">Mock Interview Performance Score</label>
+                                    <span id="mockVal" class="fw-bold text-primary">70</span>
+                                </div>
+                                <input type="range" min="0" max="100" th:field="*{mockInterviewScore}" id="mockInterviewScore" class="form-range" oninput="document.getElementById('mockVal').innerText = this.value">
+                            </div>
+
+                            <!-- Experience Indicators -->
+                            <h5 class="fw-bold text-primary mb-3 border-bottom pb-2 mt-4">
+                                <i class="fa-solid fa-briefcase me-2"></i>4. Industry Exposure
+                            </h5>
+
+                            <div class="row mb-4">
+                                <div class="col-md-6 mb-3 mb-md-0">
+                                    <label class="form-label fw-semibold">Internship Experience?</label>
+                                    <select th:field="*{internship}" id="internship" class="form-select form-control-custom" required>
+                                        <option th:value="true">Yes, completed internship</option>
+                                        <option th:value="false">No internship experience</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Hackathon Participation?</label>
+                                    <select th:field="*{hackathon}" id="hackathon" class="form-select form-control-custom" required>
+                                        <option th:value="true">Yes, participated in hackathons</option>
+                                        <option th:value="false">No hackathon participation</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="d-grid mt-4">
+                                <button type="submit" class="btn btn-primary-custom py-3 fs-6">
+                                    <i class="fa-solid fa-calculator me-2"></i>Calculate Placement Readiness Score
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Live Preview Panel -->
+                <div class="col-lg-4">
+                    <div class="custom-card p-4 position-sticky" style="top: 90px;">
+                        <h5 class="fw-bold text-secondary mb-3 text-center">
+                            <i class="fa-solid fa-bolt text-warning me-2"></i>Live Score Indicator
+                        </h5>
+                        <p class="small text-muted text-center mb-4">Estimates update dynamically in real-time as you adjust your skill inputs.</p>
+
+                        <div class="text-center p-3 rounded-4 mb-3" style="background: var(--light-bg); border: 1px dashed var(--border-color);">
+                            <div class="text-muted small text-uppercase font-monospace mb-1">Estimated Readiness</div>
+                            <div id="liveScoreVal" class="display-4 fw-extrabold text-primary mb-2">0.0%</div>
+                            <div>
+                                <span id="liveScoreBadge" class="badge bg-secondary fs-6">Calculating...</span>
+                            </div>
+                        </div>
+
+                        <div class="card p-3 border-0 bg-light">
+                            <h6 class="fw-bold mb-2 small text-uppercase text-secondary">Weight Distribution</h6>
+                            <ul class="list-unstyled mb-0 small text-muted">
+                                <li class="d-flex justify-content-between mb-1"><span>CGPA & Coding:</span> <strong class="text-dark">40%</strong></li>
+                                <li class="d-flex justify-content-between mb-1"><span>Aptitude & Comm:</span> <strong class="text-dark">30%</strong></li>
+                                <li class="d-flex justify-content-between mb-1"><span>Mock Interview:</span> <strong class="text-dark">10%</strong></li>
+                                <li class="d-flex justify-content-between"><span>Projects, Certs & Exposure:</span> <strong class="text-dark">20%</strong></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>
